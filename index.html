@@ -1,8 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><title>Events Live</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}main,iframe,.message{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}.message{display:grid;place-content:center;text-align:center;padding:28px 24px 90px;background:#000;font-size:clamp(28px,6vw,56px);line-height:1.35;z-index:2}.message p{max-width:850px;margin:0}iframe{visibility:hidden}body.ready iframe{visibility:visible}body.ready .message{display:none}a{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:3;color:#fff;background:#171717d9;padding:12px 16px;min-height:44px;border-radius:6px;font-size:16px;text-underline-offset:3px}a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head>
-<body><main aria-label="Live video"><div class="message" role="status" aria-live="polite"><p id="status">Loading live video…</p></div><iframe id="player" title="Events live video" src="https://www.youtube.com/embed/live_stream?channel=UCMi3H7oDM58oJsV0rbQ7z6Q&amp;autoplay=1&amp;playsinline=1&amp;enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></main><a href="https://www.youtube.com/channel/UCMi3H7oDM58oJsV0rbQ7z6Q" target="_blank" rel="noopener">Open in YouTube</a><script>
-let player, failed=false;
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><meta name="robots" content="noindex,nofollow"><title>Events Live</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}main,iframe,.message{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}.message{display:grid;place-content:center;text-align:center;padding:28px 24px 90px;background:#000;font-size:clamp(28px,6vw,56px);line-height:1.35;z-index:2}.message p{max-width:850px;margin:0}iframe{visibility:hidden}body.ready iframe{visibility:visible}body.ready .message{display:none}a{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:3;color:#fff;background:#171717d9;padding:12px 16px;min-height:44px;border-radius:6px;font-size:16px;text-underline-offset:3px}a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head>
+<body><main aria-label="Live video"><div class="message" role="status" aria-live="polite"><p id="status">Loading live video…</p></div><iframe id="player" title="Events live video" src="https://www.youtube.com/embed/live_stream?channel=UCMi3H7oDM58oJsV0rbQ7z6Q&amp;autoplay=1&amp;playsinline=1&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fmarruffo.github.io" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></main><a href="https://www.youtube.com/channel/UCMi3H7oDM58oJsV0rbQ7z6Q" target="_blank" rel="noopener">Open in YouTube</a><script>
+let player, failed=false, retryTimer;
+function playbackError(e){
+  if(e.data===100)offline();
+  else{
+    failed=true;
+    document.body.classList.remove('ready');
+    document.getElementById('status').textContent=[101,150,153].includes(e.data)?"The stream can't play here - open it in YouTube.":"Something went wrong playing the stream - try opening in YouTube.";
+  }
+  if(!retryTimer)retryTimer=setInterval(function(){
+    if(!failed)return;
+    const frame=document.getElementById('player');
+    const fresh=frame.cloneNode(false);
+    if(player)player.destroy();
+    document.querySelector('main').appendChild(fresh);
+    onYouTubeIframeAPIReady();
+  },60000);
+}
 function offline(){failed=true;document.body.classList.remove('ready');document.getElementById('status').textContent="We're not live right now. Check back soon.";}
-function onYouTubeIframeAPIReady(){player=new YT.Player('player',{events:{onReady:function(e){if(!failed){document.body.classList.add('ready');e.target.playVideo();}},onError:offline,onStateChange:function(e){if(e.data===0)offline();else if(e.data===1){failed=false;document.body.classList.add('ready');}}}});}
+function onYouTubeIframeAPIReady(){player=new YT.Player('player',{playerVars:{origin:'https://marruffo.github.io'},events:{onReady:function(e){if(!failed){document.body.classList.add('ready');e.target.playVideo();}},onError:playbackError,onStateChange:function(e){if(e.data===0)offline();else if(e.data===1){failed=false;document.body.classList.add('ready');}}}});}
 setTimeout(function(){if(!document.body.classList.contains('ready')&&!failed){document.getElementById('status').textContent='Video taking a little longer? Open in YouTube below.';}},15000);
 </script><script src="https://www.youtube.com/iframe_api" onerror="document.getElementById('status').textContent='Please open in YouTube below to watch.'"></script></body></html>
+
